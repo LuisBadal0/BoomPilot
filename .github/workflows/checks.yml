@@ -31,6 +31,8 @@ jobs:
         run: |
           bash .github/scripts/test-release-notes.sh
           bash .github/scripts/release-notes.sh "$(jq -r .version manifest.json)" > /dev/null
+      - name: Agent hooks work
+        run: bash .claude/hooks/test-hooks.sh
 
   verify:
     runs-on: ubuntu-latest
