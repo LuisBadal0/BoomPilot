@@ -62,16 +62,10 @@ if [[ "$packaged" != "$version" ]]; then
 fi
 
 previous="$(git describe --tags --abbrev=0 "${target}^" 2>/dev/null || true)"
+# The version's CHANGELOG.md section, as it stands in the released commit.
+git show "${target}:CHANGELOG.md" > "$WORK/CHANGELOG.md"
 {
-  if [[ -n "$previous" ]]; then
-    echo "## Changes since $previous"
-    echo
-    git log --format='- %s' "${previous}..${target}"
-  else
-    echo "## Changes"
-    echo
-    git log -1 --format='- %s' "$target"
-  fi
+  bash "$(dirname "$0")/../.github/scripts/release-notes.sh" "$version" "$WORK/CHANGELOG.md"
   echo
   echo "The attached \`boompilot-${version}.xpi\` is the signed Firefox add-on package, as published on [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/boompilot/)."
   if [[ -n "$previous" ]]; then

@@ -1,7 +1,7 @@
 ## Changes
 
 <!-- What is different for people using BoomPilot, as short bullets.
-     The PR title becomes the release note line, so write it for them too. -->
+     If users notice the change, add a bullet under Unreleased in CHANGELOG.md. -->
 
 -
 

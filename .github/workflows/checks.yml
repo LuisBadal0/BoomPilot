@@ -27,6 +27,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Changelog has this version's notes
+        run: |
+          bash .github/scripts/test-release-notes.sh
+          bash .github/scripts/release-notes.sh "$(jq -r .version manifest.json)" > /dev/null
 
   verify:
     runs-on: ubuntu-latest
