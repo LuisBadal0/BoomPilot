@@ -48,13 +48,17 @@ npx web-ext run     # try it in a fresh Firefox profile
 
 ## Releases (different from the global rules)
 
-- There is no `CHANGELOG.md`. Release notes are built from the commit
-  subjects since the previous tag, so **PR titles are the changelog**: write
-  them for people using the extension.
+- Releases are batched. A PR that changes what users get adds a bullet under
+  **Unreleased** in `CHANGELOG.md`, written for people using the extension.
+  The release PR bumps `manifest.json` and renames **Unreleased** to
+  `[x.y.z] - YYYY-MM-DD`, with a new, empty **Unreleased** above it. CI fails
+  when the manifest version has no dated section with at least one bullet.
 - A version ships when its `manifest.json` bump is merged, the `npm run build`
   zip is uploaded to addons.mozilla.org by hand, and Mozilla approves it. The
   Release from AMO workflow then creates the GitHub release and tag with the
-  signed `.xpi`. Tags are the bare version (`1.4.0`, no `v`).
+  signed `.xpi`, using the version's `CHANGELOG.md` section as its notes
+  (`.github/scripts/release-notes.sh`). Tags are the bare version (`1.4.0`,
+  no `v`).
 - Bump the version only when asked, in its own release PR.
 
 ## Rules for this repo
