@@ -35,6 +35,16 @@ npx web-ext run     # try it in a fresh Firefox profile
   covers and what it can't, which is mainly what you actually hear.
 - Both `lint` and `verify` run in CI (the Checks workflow) on every pull
   request and must pass before merging.
+- Agent hooks run in Claude Code (`.claude/settings.json`) and Codex
+  (`.codex/hooks.json`; Codex asks to trust them the first time, `/hooks`).
+  `setup.sh` runs `npm ci` when a session starts without `node_modules`, and
+  `run-checks.sh` runs `npm run lint` before the agent stops, sending it back
+  if it fails. `npm run verify` is too slow for that hook; run it yourself as
+  the rules below say. `bash .claude/hooks/test-hooks.sh` tests the hooks.
+- Keep real secrets outside the project folder. The deny rules in
+  `.claude/settings.json` stop Claude's file tools and simple shell reads
+  (`cat`, `head`, `tail`) of secret files and force-pushes, but a script or a
+  search can still open the files, and Codex has no such rules.
 
 ## Releases (different from the global rules)
 
