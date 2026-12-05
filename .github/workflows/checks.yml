@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Agent hooks work
+        run: bash .claude/hooks/test-hooks.sh
 
   verify:
     runs-on: ubuntu-latest
