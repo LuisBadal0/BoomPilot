@@ -9,7 +9,7 @@
     "verify": "node scripts/verify/run.mjs"
   },
   "devDependencies": {
-    "selenium-webdriver": "^4.51.0",
+    "selenium-webdriver": "^4.54.0",
     "web-ext": "10.8.0"
   }
 }
