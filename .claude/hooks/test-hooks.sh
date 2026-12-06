@@ -91,6 +91,19 @@ else
   cat "$tmp/out" "$tmp/err"
 fi
 
+# Still failing on the last round: the agent is sent back once more, told to stop
+# and report the failure, so the owner reads it in the agent's last message. The
+# next stop is let through.
+run_checks
+run_checks
+if grep -q '^{"decision":"block","reason":"Checks still fail after 3 rounds' "$tmp/out" && valid_json "$tmp/out" &&
+  run_checks && [ ! -s "$tmp/out" ]; then
+  ok "after the last round, has the agent report the failure, then lets it stop"
+else
+  fail "after the last round, has the agent report the failure, then lets it stop"
+  cat "$tmp/out" "$tmp/err"
+fi
+
 touch "$repo/fixed"
 if run_checks && [ ! -s "$tmp/out" ]; then ok "lets the agent stop once the checks pass"; else fail "lets the agent stop once the checks pass"; fi
 
