@@ -1,6 +1,6 @@
 # BoomPilot: notes for agents and contributors
 
-BoomPilot is a Firefox extension (Manifest V2, Firefox 140+ desktop and 142+
+BoomPilot is a Firefox extension (Manifest V3, Firefox 140+ desktop and 142+
 Android) that controls audio per tab. These rules add to the global workflow
 rules and win where they differ.
 
@@ -8,9 +8,10 @@ rules and win where they differ.
 
 - `manifest.json`: the extension manifest. **Its `version` is the only
   version in the repo.** `package.json` is private dev tooling with no version.
-- `background.js`: per-tab audio state, the toolbar badge, and "remember per
-  site" (stored in `storage.local` as `siteSettings`, keyed by hostname
-  without `www.`).
+- `background.js`: an event page that Firefox unloads when idle. It keeps
+  per-tab audio state (in `storage.session`), the toolbar badge, and
+  "remember per site" (stored in `storage.local` as `siteSettings`, keyed by
+  hostname without `www.`).
 - `content.js`: injected into every frame. It routes each media element
   through Web Audio (boost, Voice, Bass, limiter) or, for cross-origin media
   without CORS, through plain `media.volume` (shown as **Limited**).
@@ -80,6 +81,10 @@ npx web-ext run     # try it in a fresh Firefox profile
   re-scans only when media elements are added.
 - Messages that act on "the current tab" come from the popup, which has no
   `sender.tab`. Content scripts are identified by `sender.tab`.
+- The background page can be unloaded between any two events. Add its
+  listeners at the top level, wait for `ready` before reading or changing
+  state, and save per-tab state with `saveSession()`; anything only kept in a
+  variable is lost.
 - New permissions need a reason in the PR. Mozilla reviews them, and users
   see them on update.
 - New dev files must be added to `ignoreFiles` in `web-ext-config.mjs` so
