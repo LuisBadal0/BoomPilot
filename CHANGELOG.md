@@ -14,6 +14,11 @@ Versions before 1.1.4 are described on the
 
 ## [Unreleased]
 
+### Fixed
+
+- Clicking a tab in the changed-tabs list that is in another window now brings
+  that window to the front, instead of only selecting the tab behind it.
+
 ## [1.4.0] - 2026-11-08
 
 ### Added
