@@ -29,6 +29,7 @@ the pages' `<audio>` elements actually do. It takes about a minute.
 | Cross-origin media with CORS | 200% shows Boosted, not Limited, and the page keeps playing |
 | Embedded player (iframe from another site) | 50% reaches the media inside the frame |
 | Media added after the change | Late `<audio>` gets the current volume |
+| Background page unloaded while idle | With a 3 s idle timeout, Firefox unloads the background page; after a reload the page, badge and popup still have the tab's 50% |
 | Remember per site | Saving stores the volume, a new tab on the site starts at it with its badge, forgetting removes it |
 
 ## What it does not cover
@@ -68,6 +69,6 @@ Say so in the PR's **Checks** section when a change touches these:
     WebDriver can't script extension pages.
   - `test-popup-shim.js` points the popup at the page under test and
     clicks its buttons.
-- The popup is opened with `browserAction.openPopup()`, not as a tab. A
+- The popup is opened with `action.openPopup()`, not as a tab. A
   popup in a tab sends messages as that tab, and the background would save
   the state to the wrong tab.

@@ -41,7 +41,7 @@ async function ensureContentScript(tabId) {
     return;
   } catch {}
   try {
-    await browser.tabs.executeScript(tabId, { file: 'content.js', allFrames: true, runAt: 'document_idle' });
+    await browser.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content.js'] });
   } catch {}
 }
 
