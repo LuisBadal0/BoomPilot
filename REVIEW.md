@@ -3,6 +3,22 @@
 Read with `AGENTS.md`. Review the diff against `main`, and judge it by what
 users of the extension would notice.
 
+Reviews use the copy of this file on `main`; a pull request that edits it does
+not change how that same pull request is reviewed.
+
+## Focus
+
+- Correctness: does the change do what the PR says, including edge cases and
+  error paths?
+- Evidence: does **Checks** show the change was run, not only that unit tests
+  pass? Say so when it was not.
+- Tests: are new behaviours covered, preferably by a test that uses the feature
+  as a user would? Were any tests weakened, skipped or deleted, and is the
+  reason stated?
+- Secrets and privacy: no credentials, account data, device identifiers or
+  personal data in code, fixtures, logs or screenshots.
+- Scope: one focused change; `CHANGELOG.md` updated if users notice it.
+
 ## What failure looks like here
 
 Look for these first. Each has happened or nearly happened:
@@ -42,7 +58,17 @@ Look for these first. Each has happened or nearly happened:
 - Say whether the PR's **Checks** section shows a real `npm run verify`
   result when code changed, and what it leaves untested.
 
+## Review rounds
+
+If a pull request reaches a third round of review on the same problems, stop
+listing findings and recommend rethinking the approach instead.
+
 ## Skip
 
 - `package-lock.json`, `assets/*.png`, and wording-only changes in
   `README.md`.
+
+## Keep it short
+
+When a review misses a bug that later breaks something, add a rule above. Remove
+rules that no longer catch anything.
