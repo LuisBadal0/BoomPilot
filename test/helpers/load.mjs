@@ -91,7 +91,8 @@ export function loadContentScript(world, tabId, { html = '', url, frameId = 0, w
       const replies = context.onMessage.listeners
         .map((listener) => listener(structuredClone(message), { id: context.browser.runtime.id, url: `${EXTENSION_URL}/popup.html` }))
         .filter((result) => result && typeof result.then === 'function');
-      return replies.length ? Promise.race(replies) : undefined;
+      // Replies are structured clones, as when they cross to the popup.
+      return replies.length ? structuredClone(await Promise.race(replies)) : undefined;
     }
   };
 }
