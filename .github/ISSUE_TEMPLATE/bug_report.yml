@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in BoomPilot does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove passwords, tokens, account details and other personal data from anything you paste or attach.
+        For security problems, use **Security → Report a vulnerability** instead of an issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site or page where it happens
+      description: A public link if you can. Remove anything personal from the address.
+  - type: input
+    id: version
+    attributes:
+      label: BoomPilot version
+      placeholder: e.g. 1.4.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Firefox version and platform
+      placeholder: e.g. Firefox 140 on Windows 11, Firefox for Android 142
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Optional. Remove personal data first.
