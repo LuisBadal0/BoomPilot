@@ -14,6 +14,11 @@ Versions before 1.1.4 are described on the
 
 ## [Unreleased]
 
+### Fixed
+
+- Clicking the remember button right as the popup opens on a remembered site
+  now forgets the site, instead of remembering it again.
+
 ## [1.4.0] - 2026-11-08
 
 ### Added

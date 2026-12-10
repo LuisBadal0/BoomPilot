@@ -449,7 +449,7 @@ async function refreshChangedTabs(activeTabId) {
     updateStatus(currentState.volume);
   }).catch(() => {});
 
-  browser.runtime.sendMessage({ type: 'GET_SITE_MEMORY', tabId: tab.id })
+  const siteMemoryShown = browser.runtime.sendMessage({ type: 'GET_SITE_MEMORY', tabId: tab.id })
     .then(setRememberButton)
     .catch(() => {});
 
@@ -506,6 +506,9 @@ async function refreshChangedTabs(activeTabId) {
   mute.addEventListener('click', () => updateState(toggledMute(currentState)));
 
   remember.addEventListener('click', async () => {
+    // A click right after the popup opens must toggle from the site's real
+    // state, not from the button's default.
+    await siteMemoryShown;
     const enabled = remember.getAttribute('aria-pressed') !== 'true';
     try {
       setRememberButton(await browser.runtime.sendMessage({ type: 'SET_SITE_MEMORY', tabId: tab.id, enabled }));

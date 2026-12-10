@@ -569,6 +569,39 @@ describe('remember per site', () => {
   });
 });
 
+describe('remember per site while the popup loads', () => {
+  test('a click before the site state arrives toggles from the real state', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    world = createWorld();
+    world.storage.local.seed({ siteSettings: { 'example.com': { volume: 50, voiceBoost: 0, bassBoost: 0 } } });
+    const background = loadBackground(world);
+    autoLoadContentScripts(world, () => [{ html: AUDIO_PAGE }]);
+    await openExampleTab();
+
+    // Hold the background's first tab lookup, which answers GET_SITE_MEMORY.
+    let release;
+    const getTab = background.browser.tabs.get;
+    background.browser.tabs.get = (tabId) => {
+      background.browser.tabs.get = getTab;
+      return new Promise((resolve) => { release = () => resolve(getTab(tabId)); });
+    };
+    const popup = await openTrackedPopup();
+    assert.equal(popup.$('#remember').getAttribute('aria-pressed'), 'false', 'state not known yet');
+
+    popup.$('#remember').click();
+    await settle();
+    release();
+    await settle();
+
+    const sets = world.messages.filter((m) => m.message.type === 'SET_SITE_MEMORY');
+    assert.deepEqual(sets.map((m) => m.message.enabled), [false], 'the remembered site is forgotten');
+    assert.equal(popup.$('#remember').getAttribute('aria-pressed'), 'false');
+    t.mock.timers.tick(400);
+    await settle();
+    assert.deepEqual(world.storage.local.peek('siteSettings'), {});
+  });
+});
+
 describe('theme', () => {
   test('a stored theme wins over the system preference', async () => {
     const { world } = setup();
