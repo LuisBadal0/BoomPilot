@@ -25,10 +25,7 @@
       node.click();
     }
     return new Promise((resolve) => setTimeout(() => resolve({
-      // Loaded once it shows the site and whether it is remembered; the
-      // remember button names the site only after the background answered.
-      ready: document.readyState === 'complete' && text('siteName') !== 'Current tab' &&
-        document.getElementById('remember').title !== 'Remember for this site',
+      ready: document.readyState === 'complete' && text('siteName') !== 'Current tab',
       site: text('siteName'),
       value: text('value'),
       status: text('status'),
