@@ -17,13 +17,17 @@ rules and win where they differ.
 - `popup.html`, `popup.css`, `popup.js`: the toolbar popup.
 - `scripts/verify/`: the end-to-end run. `scripts/verify/ext/` holds
   test-only files that go only into a temporary copy, never into the package.
+- `test/`: unit tests (`node:test`). `test/helpers/` has the fakes for the
+  `browser.*` APIs and Web Audio, and loads the extension's scripts unchanged
+  (background in a Node `vm`, content script and popup in jsdom).
 - `scripts/release-from-amo.sh`: used by the Release from AMO workflow.
 
 ## Set up, run, test, build
 
 ```sh
-npm ci              # web-ext and selenium-webdriver, from the lockfile
+npm ci              # web-ext, jsdom and selenium-webdriver, from the lockfile
 npm run lint        # web-ext lint of the extension package
+npm test            # unit tests with fake browser APIs, a few seconds
 npm run verify      # end to end in headless Firefox (-- --headed to watch)
 npm run build       # upload zip in web-ext-artifacts/
 npx web-ext run     # try it in a fresh Firefox profile
@@ -33,14 +37,14 @@ npx web-ext run     # try it in a fresh Firefox profile
   In Claude Code, run it with the Bash sandbox disabled, or Firefox exits at
   start. The `verify` skill (`.claude/skills/verify/SKILL.md`) lists what it
   covers and what it can't, which is mainly what you actually hear.
-- Both `lint` and `verify` run in CI (the Checks workflow) on every pull
+- `lint`, `test` and `verify` run in CI (the Checks workflow) on every pull
   request and must pass before merging.
 - Agent hooks run in Claude Code (`.claude/settings.json`) and Codex
   (`.codex/hooks.json`; Codex asks to trust them the first time, `/hooks`).
   `setup.sh` runs `npm ci` when a session starts without `node_modules`, and
-  `run-checks.sh` runs `npm run lint` before the agent stops, sending it back
-  if it fails. `npm run verify` is too slow for that hook; run it yourself as
-  the rules below say. `bash .claude/hooks/test-hooks.sh` tests the hooks.
+  `run-checks.sh` runs `npm run lint` and `npm test` before the agent stops,
+  sending it back if they fail. `npm run verify` is too slow for that hook;
+  run it yourself as the rules below say. `bash .claude/hooks/test-hooks.sh` tests the hooks.
 - Keep real secrets outside the project folder. The deny rules in
   `.claude/settings.json` stop Claude's file tools and simple shell reads
   (`cat`, `head`, `tail`) of secret files and force-pushes, but a script or a
@@ -63,10 +67,11 @@ npx web-ext run     # try it in a fresh Firefox profile
 
 ## Rules for this repo
 
-- Run `npm run verify` before committing changes to `content.js`,
-  `background.js`, `popup.*` or `manifest.json`, and report the counts in
-  the PR. A fixed bug or new feature gets a scenario in
-  `scripts/verify/run.mjs` that fails without the change.
+- Run `npm test` and `npm run verify` before committing changes to
+  `content.js`, `background.js`, `popup.*` or `manifest.json`, and report the
+  counts in the PR. A fixed bug or new feature gets a test that fails without
+  the change: a unit test in `test/`, and a scenario in
+  `scripts/verify/run.mjs` when it depends on what real Firefox does.
 - Pages stay untouched until the user changes something: no media
   element is rerouted at the default state (100%, effects off).
 - Never route cross-origin media without CORS through Web Audio. It plays

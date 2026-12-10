@@ -40,7 +40,9 @@ Say so in the PR's **Checks** section when a change touches these:
   boost levels and "Web Audio plays silence" bugs are only caught through
   the route choice (Limited/Boosted and the media volume).
 - Voice and Bass effects, the changed-tabs list, the theme toggle, Firefox
-  for Android, and real sites such as YouTube.
+  for Android, and real sites such as YouTube. The unit tests (`npm test`)
+  cover the effects' filter settings, the changed-tabs list and the theme
+  against fake browser APIs, but not in a real Firefox.
 
 ## Rules
 
