@@ -35,13 +35,38 @@ const timers = {
   clearInterval: (...args) => globalThis.clearInterval(...args)
 };
 
-// Runs the manifest's background scripts in their own global scope.
+// Runs the manifest's background scripts in their own global scope. In
+// Manifest V3 the page can be unloaded (world.suspendBackground()) and is
+// loaded again, fresh, by the next event; its pending timers die with it.
 export function loadBackground(world) {
-  const context = world.connect({ kind: 'background' });
-  const sandbox = vm.createContext({ browser: context.browser, console, URL, structuredClone, ...timers });
+  const pending = new Set();
+  const context = world.connect({
+    kind: 'background',
+    onDisconnect: () => {
+      for (const handle of pending) globalThis.clearTimeout(handle);
+      pending.clear();
+    }
+  });
+  const ownTimers = {
+    ...timers,
+    setTimeout: (callback, ...rest) => {
+      const handle = globalThis.setTimeout((...args) => {
+        pending.delete(handle);
+        callback(...args);
+      }, ...rest);
+      pending.add(handle);
+      return handle;
+    },
+    clearTimeout: (handle) => {
+      pending.delete(handle);
+      globalThis.clearTimeout(handle);
+    }
+  };
+  const sandbox = vm.createContext({ browser: context.browser, console, URL, structuredClone, ...ownTimers });
   for (const file of world.manifest.background.scripts) {
     vm.runInContext(source(file), sandbox, { filename: file });
   }
+  if (world.manifestVersion >= 3) world.backgroundLoader = () => loadBackground(world);
   return {
     context,
     browser: context.browser,
