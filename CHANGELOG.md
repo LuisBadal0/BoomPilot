@@ -21,6 +21,8 @@ Versions before 1.1.4 are described on the
   **Limited**.
 - Clicking a tab in the changed-tabs list that is in another window now brings
   that window to the front, instead of only selecting the tab behind it.
+- Clicking the remember button right as the popup opens on a remembered site
+  now forgets the site, instead of remembering it again.
 
 ## [1.4.0] - 2026-11-08
 
