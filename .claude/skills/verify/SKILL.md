@@ -26,6 +26,7 @@ the pages' `<audio>` elements actually do. It takes about a minute.
 | --- | --- |
 | Same-origin media (Web Audio) | 200% shows Boosted, the media element is left at 1.0 and keeps playing, badge shows 200 and clears on reset |
 | Cross-origin media without CORS (direct) | 50% sets volume to 0.5, a page volume change keeps the reduction, 200% shows Limited, mute/unmute brings back 200%, reset gives the page its volume back |
+| Changed-tabs row of the current tab | On a Limited page, muting and resetting the tab from its row show Muted and Normal |
 | Cross-origin media with CORS | 200% shows Boosted, not Limited, and the page keeps playing |
 | Embedded player (iframe from another site) | 50% reaches the media inside the frame |
 | Media added after the change | Late `<audio>` gets the current volume |

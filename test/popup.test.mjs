@@ -515,6 +515,45 @@ describe('changed tabs list', () => {
     assert.equal(popup.closed, true);
   });
 
+  test('row actions on a Limited current tab update its status', async () => {
+    setup({ pages: () => [{ html: CROSS_ORIGIN_PAGE }] });
+    const tab = await openExampleTab();
+    const popup = await openTrackedPopup();
+    await popup.click('.preset[data-volume="200"]');
+    assert.equal(popup.text('#status'), 'Limited');
+
+    await popup.click(`[data-mute-tab="${tab.id}"]`);
+    assert.equal(popup.text('#value'), '0');
+    assert.equal(popup.text('#status'), 'Muted');
+
+    await popup.click(`[data-mute-tab="${tab.id}"]`);
+    assert.equal(popup.text('#value'), '200');
+    assert.equal(popup.text('#status'), 'Limited');
+
+    await popup.click(`[data-reset-tab="${tab.id}"]`);
+    assert.equal(popup.text('#value'), '100');
+    assert.equal(popup.text('#status'), 'Normal');
+    assert.equal(popup.$('#status').title, '');
+  });
+
+  test('switching to a tab in another window brings that window forward', async () => {
+    setup();
+    const here = await openExampleTab();
+    const other = world.openWindow();
+    const there = await world.openTab('https://news.other.org/article', { title: 'News', windowId: other.id });
+    await settle();
+    let popup = await openTrackedPopup();
+    await popup.click('.preset[data-volume="200"]');
+    popup.close();
+
+    world.focusWindow(here.windowId);
+    popup = await openTrackedPopup();
+    await popup.click(`[data-open-tab="${there.id}"]`);
+    assert.equal(world.activeTab(other.id).id, there.id);
+    assert.equal(world.focusedWindowId, other.id);
+    assert.equal(popup.closed, true);
+  });
+
   test('a closed tab disappears from the list on the next refresh', async () => {
     const { world } = setup();
     const tabA = await openExampleTab();
@@ -563,6 +602,39 @@ describe('remember per site', () => {
     await popup.click('#remember');
     assert.equal(remember.getAttribute('aria-pressed'), 'false');
     assert.equal(remember.title, 'Remember for example.com');
+    t.mock.timers.tick(400);
+    await settle();
+    assert.deepEqual(world.storage.local.peek('siteSettings'), {});
+  });
+});
+
+describe('remember per site while the popup loads', () => {
+  test('a click before the site state arrives toggles from the real state', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    world = createWorld();
+    world.storage.local.seed({ siteSettings: { 'example.com': { volume: 50, voiceBoost: 0, bassBoost: 0 } } });
+    const background = loadBackground(world);
+    autoLoadContentScripts(world, () => [{ html: AUDIO_PAGE }]);
+    await openExampleTab();
+
+    // Hold the background's first tab lookup, which answers GET_SITE_MEMORY.
+    let release;
+    const getTab = background.browser.tabs.get;
+    background.browser.tabs.get = (tabId) => {
+      background.browser.tabs.get = getTab;
+      return new Promise((resolve) => { release = () => resolve(getTab(tabId)); });
+    };
+    const popup = await openTrackedPopup();
+    assert.equal(popup.$('#remember').getAttribute('aria-pressed'), 'false', 'state not known yet');
+
+    popup.$('#remember').click();
+    await settle();
+    release();
+    await settle();
+
+    const sets = world.messages.filter((m) => m.message.type === 'SET_SITE_MEMORY');
+    assert.deepEqual(sets.map((m) => m.message.enabled), [false], 'the remembered site is forgotten');
+    assert.equal(popup.$('#remember').getAttribute('aria-pressed'), 'false');
     t.mock.timers.tick(400);
     await settle();
     assert.deepEqual(world.storage.local.peek('siteSettings'), {});
