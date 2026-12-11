@@ -279,11 +279,14 @@ function createPlayingIndicator() {
 async function setChangedTabState(tabId, state, activeTabId) {
   await browser.runtime.sendMessage({ type: 'SAVE_TAB_AUDIO_STATE', tabId, ...state });
   await ensureContentScript(tabId);
+  let result;
   try {
-    await browser.tabs.sendMessage(tabId, { type: 'SET_AUDIO_STATE', ...state });
+    result = await browser.tabs.sendMessage(tabId, { type: 'SET_AUDIO_STATE', ...state });
   } catch {}
   if (tabId === currentActiveTabId) {
     currentState = state;
+    // The page says whether the new state is limited, as for the main controls.
+    activeTabLimited = Boolean(result && result.limited);
     updateEffectsView(state);
   }
   await refreshChangedTabs(activeTabId);
@@ -385,7 +388,14 @@ async function refreshChangedTabs(activeTabId) {
 
   for (const node of list.querySelectorAll('[data-open-tab]')) {
     node.addEventListener('click', async () => {
-      await browser.tabs.update(Number(node.dataset.openTab), { active: true });
+      const tab = await browser.tabs.update(Number(node.dataset.openTab), { active: true });
+      // Activating a tab doesn't focus its window, so bring the window
+      // forward too. Firefox for Android has no windows API.
+      if (tab && browser.windows) {
+        try {
+          await browser.windows.update(tab.windowId, { focused: true });
+        } catch {}
+      }
       window.close();
     });
   }

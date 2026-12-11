@@ -16,6 +16,11 @@ Versions before 1.1.4 are described on the
 
 ### Fixed
 
+- Muting, unmuting or resetting the current tab from the changed-tabs list now
+  shows **Muted**, **Normal** or the right level, instead of a leftover
+  **Limited**.
+- Clicking a tab in the changed-tabs list that is in another window now brings
+  that window to the front, instead of only selecting the tab behind it.
 - Clicking the remember button right as the popup opens on a remembered site
   now forgets the site, instead of remembering it again.
 
