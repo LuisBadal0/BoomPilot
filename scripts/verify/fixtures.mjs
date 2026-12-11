@@ -4,8 +4,8 @@
 //   site B: http://127.0.0.1:<portB>
 import http from 'node:http';
 
-// One second of a 440 Hz tone as 16-bit mono WAV. The pages loop it.
-function toneWav(seconds = 1, rate = 22050) {
+// A 440 Hz tone as 16-bit mono WAV. The pages loop it.
+function toneWav(seconds, rate = 22050) {
   const samples = seconds * rate;
   const buf = Buffer.alloc(44 + samples * 2);
   buf.write('RIFF', 0);
@@ -26,7 +26,11 @@ function toneWav(seconds = 1, rate = 22050) {
   return buf;
 }
 
-const TONE = toneWav();
+// Longer than any scenario, so the media never loops while it is checked.
+// With a 1-second tone, an <audio loop> routed through Web Audio sometimes
+// got stuck restarting every few milliseconds (seeking to 0 over and over,
+// currentTime hardly moving) and "page still plays after boost" failed.
+const TONE = toneWav(30);
 
 function page(title, body) {
   return `<!doctype html><meta charset="utf-8"><title>${title}</title><body>${body}</body>`;

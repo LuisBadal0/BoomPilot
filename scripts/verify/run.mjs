@@ -241,6 +241,20 @@ async function main() {
       await closePage(page);
     });
 
+    await scenario('Changed-tabs row of the current tab', async () => {
+      const page = await openPage('/cross-origin.html');
+      const popup = await Popup.open(page);
+      const boosted = await popup.preset(200);
+      expect('popup shows Limited at 200%', boosted.status === 'Limited', boosted);
+      const muted = await popup.click(`[data-mute-tab="${page.tabId}"]`);
+      expect('muting it from its row shows Muted', muted.status === 'Muted' && muted.value === '0', muted);
+      await expectMedia('its row mutes the media', page, (m) => m.volume === 0);
+      const reset = await popup.click(`[data-reset-tab="${page.tabId}"]`);
+      expect('resetting it from its row shows Normal', reset.status === 'Normal' && reset.value === '100', reset);
+      await popup.close();
+      await closePage(page);
+    });
+
     await scenario('Cross-origin media with CORS (Web Audio)', async () => {
       const page = await openPage('/cors.html');
       const popup = await Popup.open(page);
