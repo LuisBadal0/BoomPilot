@@ -14,6 +14,8 @@ Versions before 1.1.4 are described on the
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-11
+
 ### Changed
 
 - BoomPilot now uses Manifest V3, the newer format for Firefox extensions.
