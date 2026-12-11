@@ -14,6 +14,12 @@ Versions before 1.1.4 are described on the
 
 ## [Unreleased]
 
+### Fixed
+
+- Muting, unmuting or resetting the current tab from the changed-tabs list now
+  shows **Muted**, **Normal** or the right level, instead of a leftover
+  **Limited**.
+
 ## [1.4.0] - 2026-11-08
 
 ### Added

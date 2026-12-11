@@ -279,11 +279,14 @@ function createPlayingIndicator() {
 async function setChangedTabState(tabId, state, activeTabId) {
   await browser.runtime.sendMessage({ type: 'SAVE_TAB_AUDIO_STATE', tabId, ...state });
   await ensureContentScript(tabId);
+  let result;
   try {
-    await browser.tabs.sendMessage(tabId, { type: 'SET_AUDIO_STATE', ...state });
+    result = await browser.tabs.sendMessage(tabId, { type: 'SET_AUDIO_STATE', ...state });
   } catch {}
   if (tabId === currentActiveTabId) {
     currentState = state;
+    // The page says whether the new state is limited, as for the main controls.
+    activeTabLimited = Boolean(result && result.limited);
     updateEffectsView(state);
   }
   await refreshChangedTabs(activeTabId);

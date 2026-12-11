@@ -515,6 +515,27 @@ describe('changed tabs list', () => {
     assert.equal(popup.closed, true);
   });
 
+  test('row actions on a Limited current tab update its status', async () => {
+    setup({ pages: () => [{ html: CROSS_ORIGIN_PAGE }] });
+    const tab = await openExampleTab();
+    const popup = await openTrackedPopup();
+    await popup.click('.preset[data-volume="200"]');
+    assert.equal(popup.text('#status'), 'Limited');
+
+    await popup.click(`[data-mute-tab="${tab.id}"]`);
+    assert.equal(popup.text('#value'), '0');
+    assert.equal(popup.text('#status'), 'Muted');
+
+    await popup.click(`[data-mute-tab="${tab.id}"]`);
+    assert.equal(popup.text('#value'), '200');
+    assert.equal(popup.text('#status'), 'Limited');
+
+    await popup.click(`[data-reset-tab="${tab.id}"]`);
+    assert.equal(popup.text('#value'), '100');
+    assert.equal(popup.text('#status'), 'Normal');
+    assert.equal(popup.$('#status').title, '');
+  });
+
   test('a closed tab disappears from the list on the next refresh', async () => {
     const { world } = setup();
     const tabA = await openExampleTab();
