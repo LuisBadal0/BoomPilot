@@ -66,15 +66,18 @@ BoomPilot is distributed as a Mozilla-signed `.xpi` file for safer installation 
 
 ## Development
 
-Check a change end to end in a real Firefox before committing:
+Check a change before committing:
 
 ```sh
-npm ci           # once: installs web-ext and the test runner
+npm ci           # once: installs web-ext, jsdom and the end-to-end runner
 npm run lint     # web-ext lint of the extension package
-npm run verify   # add -- --headed to watch it
+npm test         # unit tests, a few seconds, no browser needed
+npm run verify   # end to end in a real Firefox; add -- --headed to watch it
 ```
 
-The run installs a temporary copy of the extension in headless Firefox, opens local test pages (same-origin, cross-origin, embedded iframe, late-added media), clicks the real popup and checks the pages' media volume, the badge and site memory. Both run on every pull request. It needs Firefox installed; set `FIREFOX_BIN` if it is somewhere unusual. It can't tell what you actually hear, so boost levels and the Voice and Bass effects still need a listen. See `.claude/skills/verify/SKILL.md` for what it covers.
+`npm test` runs `background.js`, `content.js` and `popup.js` unchanged against fakes of the `browser.*` APIs (`test/helpers/`), with jsdom for the pages and the popup and a fake Web Audio graph. It covers per-tab state, gain and effects, mute and unmute, the changed-tabs list, site memory, messages between the popup, background and pages, and tabs that reload or close.
+
+`npm run verify` installs a temporary copy of the extension in headless Firefox, opens local test pages (same-origin, cross-origin, embedded iframe, late-added media), clicks the real popup and checks the pages' media volume, the badge and site memory. All three run on every pull request. It needs Firefox installed; set `FIREFOX_BIN` if it is somewhere unusual. It can't tell what you actually hear, so boost levels and the Voice and Bass effects still need a listen. See `.claude/skills/verify/SKILL.md` for what it covers.
 
 ## Releasing
 

@@ -11,7 +11,7 @@
 # belong in the verify skill.
 set -u
 
-CHECK_COMMAND="npm run -s lint"
+CHECK_COMMAND="npm run -s lint && npm test -s"
 MAX_ROUNDS=3
 
 [ -z "$CHECK_COMMAND" ] && exit 0

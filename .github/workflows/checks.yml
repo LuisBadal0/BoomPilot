@@ -1,7 +1,8 @@
 name: Checks
 
-# Runs on every pull request and on main: lint the extension package, then
-# check it end to end in headless Firefox (npm run verify).
+# Runs on every pull request and on main: lint the extension package, run the
+# unit tests (npm test), and check it end to end in headless Firefox
+# (npm run verify).
 on:
   pull_request:
   push:
@@ -33,6 +34,20 @@ jobs:
           bash .github/scripts/release-notes.sh "$(jq -r .version manifest.json)" > /dev/null
       - name: Agent hooks work
         run: bash .claude/hooks/test-hooks.sh
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
 
   verify:
     runs-on: ubuntu-latest

@@ -7,6 +7,7 @@ export default {
     '*.md',
     'LICENSE',
     'scripts',
+    'test',
     'web-ext-config.mjs',
     'package.json',
     'package-lock.json'
