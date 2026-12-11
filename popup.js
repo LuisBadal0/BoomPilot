@@ -388,7 +388,14 @@ async function refreshChangedTabs(activeTabId) {
 
   for (const node of list.querySelectorAll('[data-open-tab]')) {
     node.addEventListener('click', async () => {
-      await browser.tabs.update(Number(node.dataset.openTab), { active: true });
+      const tab = await browser.tabs.update(Number(node.dataset.openTab), { active: true });
+      // Activating a tab doesn't focus its window, so bring the window
+      // forward too. Firefox for Android has no windows API.
+      if (tab && browser.windows) {
+        try {
+          await browser.windows.update(tab.windowId, { focused: true });
+        } catch {}
+      }
       window.close();
     });
   }

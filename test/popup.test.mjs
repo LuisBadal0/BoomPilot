@@ -536,6 +536,24 @@ describe('changed tabs list', () => {
     assert.equal(popup.$('#status').title, '');
   });
 
+  test('switching to a tab in another window brings that window forward', async () => {
+    setup();
+    const here = await openExampleTab();
+    const other = world.openWindow();
+    const there = await world.openTab('https://news.other.org/article', { title: 'News', windowId: other.id });
+    await settle();
+    let popup = await openTrackedPopup();
+    await popup.click('.preset[data-volume="200"]');
+    popup.close();
+
+    world.focusWindow(here.windowId);
+    popup = await openTrackedPopup();
+    await popup.click(`[data-open-tab="${there.id}"]`);
+    assert.equal(world.activeTab(other.id).id, there.id);
+    assert.equal(world.focusedWindowId, other.id);
+    assert.equal(popup.closed, true);
+  });
+
   test('a closed tab disappears from the list on the next refresh', async () => {
     const { world } = setup();
     const tabA = await openExampleTab();
