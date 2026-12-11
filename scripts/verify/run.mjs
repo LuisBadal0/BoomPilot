@@ -17,6 +17,9 @@ import { startFixtures } from './fixtures.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const headed = process.argv.includes('--headed');
+// Firefox unloads an idle Manifest V3 background page after this long. Kept
+// short so the run checks that state survives it.
+const BACKGROUND_IDLE_MS = 3000;
 
 // ---------------------------------------------------------------- build
 
@@ -187,7 +190,8 @@ async function main() {
     .setPreference('media.autoplay.default', 0)
     .setPreference('media.autoplay.blocking_policy', 0)
     // Lets the run open the toolbar popup without a click.
-    .setPreference('extensions.openPopupWithoutUserGesture.enabled', true);
+    .setPreference('extensions.openPopupWithoutUserGesture.enabled', true)
+    .setPreference('extensions.background.idle.timeout', BACKGROUND_IDLE_MS);
   if (!headed) options.addArguments('-headless');
   if (process.env.FIREFOX_BIN) options.setBinary(process.env.FIREFOX_BIN);
 
@@ -284,6 +288,29 @@ async function main() {
       await expectMedia('media added later gets 50% too', page, (m) => near(m.volume, 0.5));
       await popup.click('#reset');
       await popup.close();
+      await closePage(page);
+    });
+
+    await scenario('Background page unloaded while idle', async () => {
+      const page = await openPage('/cross-origin.html');
+      const popup = await Popup.open(page);
+      await popup.preset(50);
+      await popup.close();
+      const before = await bridge('instance');
+      // Nothing talks to the extension now, so Firefox unloads its background page.
+      await driver.sleep(BACKGROUND_IDLE_MS + 2000);
+      await driver.switchTo().window(page.handle);
+      await driver.navigate().refresh();
+      await expectMedia('after a reload the page is at 50% again', page, (m) => near(m.volume, 0.5));
+      const after = await bridge('instance');
+      expect('the background page was unloaded and loaded again', after !== before, { before, after });
+      const badge = await eventually(() => bridge('badge', { tabId: page.tabId }), (b) => b === '50');
+      expect('the badge shows 50 again', badge === '50', badge);
+      const again = await Popup.open(page);
+      const shown = await again.state();
+      expect('the popup shows 50%', shown.value === '50' && shown.changedTabs >= 1, shown);
+      await again.click('#reset');
+      await again.close();
       await closePage(page);
     });
 

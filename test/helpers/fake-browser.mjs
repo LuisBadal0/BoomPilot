@@ -14,6 +14,10 @@
 //
 // Which APIs exist follows manifest.json: browserAction or action,
 // tabs.executeScript (Manifest V2 only) and scripting (with its permission).
+//
+// A Manifest V3 background page is an event page: world.suspendBackground()
+// unloads it (after runtime.onSuspend), and the next message or browser
+// event loads it again, as Firefox does.
 import fs from 'node:fs';
 
 export const EXTENSION_ID = 'boompilot@luisbadalo.dev';
@@ -28,13 +32,22 @@ const later = () => Promise.resolve();
 
 export class FakeEvent {
   #listeners = [];
+  #filters = new Map();
 
-  addListener(listener) {
+  addListener(listener, filter) {
     if (!this.#listeners.includes(listener)) this.#listeners.push(listener);
+    if (filter !== undefined) this.#filters.set(listener, filter);
   }
 
   removeListener(listener) {
     this.#listeners = this.#listeners.filter((l) => l !== listener);
+    this.#filters.delete(listener);
+  }
+
+  // The extra filter a listener was added with, such as tabs.onUpdated's
+  // { properties }.
+  filterOf(listener) {
+    return this.#filters.get(listener);
   }
 
   hasListener(listener) {
@@ -98,7 +111,7 @@ export class FakeStorageArea {
 }
 
 const TAB_EVENTS = ['tabs.onActivated', 'tabs.onUpdated', 'tabs.onRemoved', 'tabs.onCreated'];
-const RUNTIME_EVENTS = ['runtime.onInstalled', 'runtime.onStartup'];
+const RUNTIME_EVENTS = ['runtime.onInstalled', 'runtime.onStartup', 'runtime.onSuspend'];
 
 export class World {
   constructor({ manifest } = {}) {
@@ -121,6 +134,9 @@ export class World {
     // injected: (tab, { files, allFrames }) => void.
     this.onPageLoad = null;
     this.onInject = null;
+    // Set by loadBackground() for an event page: loads it again on demand.
+    this.backgroundLoader = null;
+    this.backgroundStarts = 0;
     this.nextTabId = 1;
     this.nextWindowId = 1;
     this.openWindow();
@@ -180,6 +196,7 @@ export class World {
         onMessage: context.onMessage,
         onInstalled: event('runtime.onInstalled'),
         onStartup: event('runtime.onStartup'),
+        onSuspend: event('runtime.onSuspend'),
         sendMessage: (message) => this.#sendRuntimeMessage(context, message),
         getURL: (path) => `${EXTENSION_URL}/${String(path).replace(/^\//, '')}`
       },
@@ -258,6 +275,7 @@ export class World {
   }
 
   #sendRuntimeMessage(from, message) {
+    this.#wakeBackground();
     const receivers = [...this.contexts].filter((c) => c !== from && c.kind !== 'content');
     this.messages.push({ via: 'runtime', from: from.kind, fromTabId: from.tabId, message: clone(message) });
     return this.#deliver(from, receivers, message);
@@ -295,10 +313,13 @@ export class World {
   // Calls a browser event's listeners in every extension page and waits for
   // what they return.
   async emit(name, ...args) {
+    if (name !== 'runtime.onSuspend') this.#wakeBackground();
     const results = [];
     for (const context of [...this.contexts]) {
       if (context.kind === 'content') continue;
-      for (const listener of context.events[name].listeners) {
+      const event = context.events[name];
+      for (const listener of event.listeners) {
+        if (name === 'tabs.onUpdated' && !matchesUpdateFilter(event.filterOf(listener), args[1])) continue;
         try {
           results.push(listener(...args.map(clone)));
         } catch (error) {
@@ -309,6 +330,34 @@ export class World {
     for (const result of await Promise.allSettled(results)) {
       if (result.status === 'rejected') this.errors.push(result.reason);
     }
+  }
+
+  // ------------------------------------------------------------ event page
+
+  get background() {
+    return [...this.contexts].find((c) => c.kind === 'background' && c.connected) || null;
+  }
+
+  #wakeBackground() {
+    if (this.backgroundLoader && !this.background) {
+      this.backgroundStarts++;
+      this.backgroundLoader();
+    }
+  }
+
+  // Firefox unloads an idle event page: runtime.onSuspend, then its
+  // listeners and timers are gone until the next event loads it again.
+  suspendBackground() {
+    const context = this.background;
+    if (!context) return;
+    for (const listener of context.events['runtime.onSuspend'].listeners) {
+      try {
+        listener();
+      } catch (error) {
+        this.errors.push(error);
+      }
+    }
+    context.disconnect();
   }
 
   // ------------------------------------------------------------ windows and tabs
@@ -424,7 +473,8 @@ export class World {
     await later();
     const tab = this.#tab(tabId);
     if (!/^https?:/i.test(tab.url)) throw new Error('Missing host permission for the tab');
-    const injection = { tabId, files, allFrames };
+    // Arguments cross into the browser as copies.
+    const injection = { tabId, files: clone(files), allFrames };
     this.injections.push(injection);
     if (this.onInject) await this.onInject(tab, injection);
     return [];
@@ -451,6 +501,13 @@ export class World {
   badge(tabId) {
     return { ...this.globalBadge, ...this.badges.get(tabId) };
   }
+}
+
+// tabs.onUpdated only calls a listener added with { properties } when one of
+// those properties changed.
+function matchesUpdateFilter(filter, changeInfo = {}) {
+  if (!filter || !filter.properties) return true;
+  return filter.properties.some((property) => property in changeInfo);
 }
 
 export function createWorld(options) {

@@ -14,6 +14,12 @@ Versions before 1.1.4 are described on the
 
 ## [Unreleased]
 
+### Changed
+
+- BoomPilot now uses Manifest V3, the newer format for Firefox extensions.
+  Volume, effects, the badge and remembered sites work as before. Its
+  background part now unloads when it is idle instead of staying in memory.
+
 ### Fixed
 
 - Muting, unmuting or resetting the current tab from the changed-tabs list now
