@@ -79,6 +79,9 @@ npm run verify   # end to end in a real Firefox; add -- --headed to watch it
 
 `npm run verify` installs a temporary copy of the extension in headless Firefox, opens local test pages (same-origin, cross-origin, embedded iframe, late-added media), clicks the real popup and checks the pages' media volume, the badge and site memory. All three run on every pull request. It needs Firefox installed; set `FIREFOX_BIN` if it is somewhere unusual. It can't tell what you actually hear, so boost levels and the Voice and Bass effects still need a listen. See `.claude/skills/verify/SKILL.md` for what it covers.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) to set up, test and release.
+Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
 ## Releasing
 
 1. Bump `version` in `manifest.json` and merge the pull request.
