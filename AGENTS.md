@@ -53,9 +53,10 @@ npx web-ext run     # try it in a fresh Firefox profile
 - Agent hooks run in Claude Code (`.claude/settings.json`) and Codex
   (`.codex/hooks.json`; Codex asks to trust them the first time, `/hooks`).
   `setup.sh` runs `npm ci` when a session starts without `node_modules`, and
-  `run-checks.sh` runs `npm run lint` and `npm test` before the agent stops,
-  sending it back if they fail. `npm run verify` is too slow for that hook;
-  run it yourself as the rules below say. `bash .claude/hooks/test-hooks.sh` tests the hooks.
+  `run-checks.sh` runs `npm run lint` and `npm test` before the agent stops
+  with uncommitted changes or commits it hasn't pushed, sending it back if they
+  fail. `npm run verify` is too slow for that hook; run it yourself as the
+  rules below say. `bash .claude/hooks/test-hooks.sh` tests the hooks.
 - Keep real secrets outside the project folder. The deny rules in
   `.claude/settings.json` stop Claude's file tools and simple shell reads
   (`cat`, `head`, `tail`) of secret files and force-pushes, but a script or a
@@ -73,9 +74,16 @@ npx web-ext run     # try it in a fresh Firefox profile
   same test passing.
 - Never skip a failing or flaky test, add sleeps, or retry until it passes. If
   you cannot find the cause, say so.
-- A change never edits its own checks: do not change tests, CI, hooks or
-  `REVIEW.md` to make it pass. Changes to them get their own PR.
+- A change never loosens its own checks: don't weaken, skip or delete tests,
+  or change CI, hooks or `REVIEW.md`, to make it pass. Changes to CI, hooks and
+  `REVIEW.md` get their own PR. New tests for the change belong in the same PR,
+  and so do updates to tests for behaviour it changes on purpose; **Checks**
+  says why each existing test changed.
 - After three failed rounds of fixing the same problem, stop and ask the owner.
+- Reviews follow `REVIEW.md`. Before opening a pull request, review the diff
+  with fresh context (`/code-review high`, plus `/security-review` when it
+  touches permissions, page messaging or CI). Fix each finding, or say in
+  **Checks** why it stays.
 
 ## Releases (different from the global rules)
 
@@ -116,4 +124,3 @@ npx web-ext run     # try it in a fresh Firefox profile
 - New dev files must be added to `ignoreFiles` in `web-ext-config.mjs` so
   they stay out of the package. Check with `npm run build`.
 - Built `.xpi` and `.zip` files are never committed.
-- Reviews follow `REVIEW.md`.

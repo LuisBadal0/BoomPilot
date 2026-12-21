@@ -13,8 +13,8 @@ not change how that same pull request is reviewed.
 - Evidence: does **Checks** show the change was run, not only that unit tests
   pass? Say so when it was not.
 - Tests: are new behaviours covered, preferably by a test that uses the feature
-  as a user would? Were any tests weakened, skipped or deleted, and is the
-  reason stated?
+  as a user would? Were any existing tests changed, weakened, skipped or
+  deleted, and does **Checks** say why?
 - Secrets and privacy: no credentials, account data, device identifiers or
   personal data in code, fixtures, logs or screenshots.
 - Scope: one focused change; `CHANGELOG.md` updated if users notice it.
