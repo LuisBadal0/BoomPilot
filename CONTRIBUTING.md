@@ -4,8 +4,8 @@
 
 - Firefox 140+ on desktop, or Firefox for Android 142+.
 - Node.js 24 (the version CI uses) and npm.
-- `npm ci` installs the dev tooling (web-ext and selenium-webdriver) from the
-  lockfile.
+- `npm ci` installs the dev tooling (web-ext, jsdom and selenium-webdriver)
+  from the lockfile.
 
 ## Run
 
@@ -13,10 +13,11 @@
 
 ## Test
 
-`npm run lint` lints the extension package, and `npm run verify` runs the
-end-to-end suite in headless Firefox (`-- --headed` to watch it). It needs
-Firefox installed; set `FIREFOX_BIN` if it is somewhere unusual. Both run in CI
-on every pull request. Run them before opening a pull request.
+`npm run lint` lints the extension package, `npm test` runs the unit tests, and
+`npm run verify` runs the end-to-end suite in headless Firefox (`-- --headed`
+to watch it). It needs Firefox installed; set `FIREFOX_BIN` if it is somewhere
+unusual. All three run in CI on every pull request and must pass before
+merging. Run them before opening a pull request.
 
 ## Verify
 
@@ -25,14 +26,15 @@ you ran and saw in **Checks**. For agents this is the `verify` skill in
 `.claude/skills/verify/`. The scripts in `.claude/hooks/` install dependencies
 when an agent session starts (`setup.sh` runs `npm ci` when there is no
 `node_modules`) and run the fast checks when the agent finishes with
-uncommitted changes (`run-checks.sh` runs `npm run lint`), sending it back to
-fix failures. No formatter is set up, so `format.sh` does nothing. Claude Code
-runs the hooks from `.claude/settings.json` and Codex from
-`.codex/hooks.json`. Codex asks you to trust the project's hooks the first
-time, and again after they change (`/hooks`). On Windows both run the scripts
-with Git Bash, which must be installed. `bash .claude/hooks/test-hooks.sh`
-tests the scripts. Reviews follow [REVIEW.md](REVIEW.md); change it, tests, CI
-or hooks in their own pull request.
+uncommitted changes or commits it hasn't pushed (`run-checks.sh` runs
+`npm run lint` and `npm test`), sending it back to fix failures. CI checks what
+is pushed, once it has a pull request. Claude Code runs the hooks from
+`.claude/settings.json` and Codex from `.codex/hooks.json`. Codex asks you to
+trust the project's hooks the first time, and again after they change
+(`/hooks`). On Windows both run the scripts with Git Bash, which must be
+installed. `bash .claude/hooks/test-hooks.sh` tests the scripts. Reviews follow
+[REVIEW.md](REVIEW.md); change it, CI or hooks in their own pull request. Tests
+for a change go in the same pull request as the change.
 
 ## Branches and pull requests
 

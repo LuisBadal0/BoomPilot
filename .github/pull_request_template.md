@@ -6,8 +6,10 @@
 ## Checks
 
 <!-- What you ran and what it showed. Say plainly what was not tested
-     (for example: what it sounds like, Android, real sites). -->
+     (for example: what it sounds like, Android, real sites), and why any
+     existing test changed. -->
 - `npm run lint`:
+- `npm test`:
 - `npm run verify`:
 
 ## Version

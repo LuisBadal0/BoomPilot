@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Run BoomPilot end to end in a real Firefox and check that volume changes reach the page's media. Use before committing any change to content.js, background.js, popup.html, popup.js or manifest.json, and whenever asked to verify, test or check the extension.
+description: Run BoomPilot end to end in a real Firefox and check that volume changes reach the page's media. Use before committing any change to content.js, background.js, popup.html, popup.css, popup.js or manifest.json, and whenever asked to verify, test or check the extension.
 ---
 
 # Verify BoomPilot in Firefox
@@ -41,22 +41,25 @@ Say so in the PR's **Checks** section when a change touches these:
   to the page, and Firefox still reports a silenced tab as audible, so
   boost levels and "Web Audio plays silence" bugs are only caught through
   the route choice (Limited/Boosted and the media volume).
-- Voice and Bass effects, the changed-tabs list, the theme toggle, Firefox
-  for Android, and real sites such as YouTube. The unit tests (`npm test`)
-  cover the effects' filter settings, the changed-tabs list and the theme
-  against fake browser APIs, but not in a real Firefox.
+- Voice and Bass effects, changed-tabs rows for other tabs and switching to a
+  tab from the list, the theme toggle, Firefox for Android, and real sites
+  such as YouTube. The unit tests (`npm test`) cover the effects' filter
+  settings, those changed-tabs actions and the theme against fake browser
+  APIs, but not in a real Firefox.
 
 ## Rules
 
 - Run it before every commit that touches the extension's code, and report
   the real result (counts and any failures) in the PR.
-- Don't change a check just to make it pass. If a check is wrong, say why
-  and fix it in its own commit.
-- No added sleeps or retries to hide a flaky check. Find the cause, or
-  remove the check and say why in the commit.
+- Don't weaken, skip or delete a check to make a change pass. If a check is
+  wrong, or the change alters its behaviour on purpose, fix it and say why in
+  the PR's **Checks** section.
+- Never skip a failing or flaky check, add sleeps, or retry until it passes.
+  Find the cause; if you cannot, say so and leave the check failing.
 - After three rounds of fixes that still fail, stop and ask.
-- A new feature or a fixed bug gets a scenario in `scripts/verify/run.mjs`.
-  Confirm the new check fails without the change.
+- A new feature or a fixed bug gets a test that fails without the change: a
+  unit test in `test/`, and a scenario in `scripts/verify/run.mjs` when it
+  depends on what real Firefox does. Confirm that each one fails without it.
 
 ## How it works
 
