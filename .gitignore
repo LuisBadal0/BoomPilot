@@ -1,8 +1,39 @@
-# Firefox signed builds — attached to GitHub Releases, not tracked
+# Build output (npm run build) and signed builds: attached to GitHub Releases,
+# never tracked
+web-ext-artifacts/
 *.xpi
+*.zip
 
 # Development dependencies (npm ci)
 node_modules/
 
-# Output of npm run build
-web-ext-artifacts/
+# Secrets, account data and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+tokens*.json
+private/
+secrets/
+
+# Personal Claude Code settings (shared ones live in .claude/settings.json)
+.claude/settings.local.json
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+*.lnk
+Thumbs.db
+.DS_Store
