@@ -10,8 +10,8 @@
     "verify": "node scripts/verify/run.mjs"
   },
   "devDependencies": {
-    "jsdom": "31.0.1",
-    "selenium-webdriver": "^4.54.0",
-    "web-ext": "10.8.0"
+    "jsdom": "31.3.0",
+    "selenium-webdriver": "^4.55.0",
+    "web-ext": "10.10.0"
   }
 }
